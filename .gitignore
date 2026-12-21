@@ -1,5 +1,11 @@
 # Prerequisites
 *.d
+.venv/
+__pycache__/
+.DS_Store
+build/
+data/
+*.o
 
 # Compiled Object files
 *.slo
