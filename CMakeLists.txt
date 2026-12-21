@@ -11,3 +11,14 @@ add_executable(volatility_engine
 )
 
 target_include_directories(volatility_engine PRIVATE include)
+
+enable_testing()
+
+add_executable(test_market_data
+    tests/test_market_data.cpp
+    src/MarketData.cpp
+)
+
+target_include_directories(test_market_data PRIVATE include)
+
+add_test(NAME MarketDataTests COMMAND test_market_data)
