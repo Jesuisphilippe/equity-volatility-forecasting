@@ -1,5 +1,6 @@
 #include "MarketData.hpp"
 #include "Statistics.hpp"
+#include "VolatilityModels.hpp"
 
 #include <iostream>
 #include <exception>
@@ -11,12 +12,14 @@ int main(int argc, char* argv[]) {
     }
 
     try {
+        // Market data
         MarketData marketData;
 
         marketData.loadCSV(argv[1]);
         marketData.printHead();
 
         auto returns = marketData.computeLogReturns();
+        const auto& dates = marketData.getDates();
 
         std::cout << "\nNumber of prices: "
                   << marketData.getPrices().size() << '\n';
@@ -27,15 +30,21 @@ int main(int argc, char* argv[]) {
         std::cout << "First log return: "
                   << returns.at(0) << '\n';
 
-        // Training sample
+        // Training and analysis samples
         std::vector<double> trainingReturns;
-        const auto& dates = marketData.getDates();
+        std::vector<double> analysisReturns;
+        std::vector<std::string> analysisDates;
 
         for (std::size_t i = 0; i < returns.size(); ++i) {
             const auto& date = dates[i + 1];
 
             if (date >= "2015-01-01" && date < "2020-01-01") {
                 trainingReturns.push_back(returns[i]);
+            }
+
+            if (date >= "2015-01-01") {
+                analysisReturns.push_back(returns[i]);
+                analysisDates.push_back(date);
             }
         }
 
@@ -60,6 +69,31 @@ int main(int argc, char* argv[]) {
 
         std::cout << "Excess kurtosis: "
                   << Statistics::excessKurtosis(trainingReturns) << '\n';
+
+        // Volatility forecasting models
+        auto historical =
+            VolatilityModels::historicalVariance(analysisReturns);
+
+        auto ewma =
+            VolatilityModels::ewmaVariance(analysisReturns);
+
+        // First out-of-sample forecast
+        for (std::size_t t = 21; t < analysisReturns.size(); ++t) {
+            if (analysisDates[t] >= "2020-01-01") {
+                std::cout << "\nFirst out-of-sample forecast\n";
+
+                std::cout << "Target date: "
+                          << analysisDates[t] << '\n';
+
+                std::cout << "Historical variance: "
+                          << historical[t] << '\n';
+
+                std::cout << "EWMA variance: "
+                          << ewma[t] << '\n';
+
+                break;
+            }
+        }
 
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

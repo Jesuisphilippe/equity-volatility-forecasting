@@ -9,6 +9,7 @@ add_executable(volatility_engine
     src/main.cpp
     src/MarketData.cpp
     src/Statistics.cpp
+    src/VolatilityModels.cpp
 )
 
 target_include_directories(volatility_engine PRIVATE include)
@@ -31,3 +32,12 @@ add_executable(test_statistics
 target_include_directories(test_statistics PRIVATE include)
 
 add_test(NAME StatisticsTests COMMAND test_statistics)
+add_executable(test_volatility_models
+    tests/test_volatility_models.cpp
+    src/VolatilityModels.cpp
+    src/Statistics.cpp
+)
+
+target_include_directories(test_volatility_models PRIVATE include)
+
+add_test(NAME VolatilityModelTests COMMAND test_volatility_models)
