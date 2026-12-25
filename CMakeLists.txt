@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(volatility_engine
     src/main.cpp
     src/MarketData.cpp
+    src/Statistics.cpp
 )
 
 target_include_directories(volatility_engine PRIVATE include)
@@ -22,3 +23,11 @@ add_executable(test_market_data
 target_include_directories(test_market_data PRIVATE include)
 
 add_test(NAME MarketDataTests COMMAND test_market_data)
+add_executable(test_statistics
+    tests/test_statistics.cpp
+    src/Statistics.cpp
+)
+
+target_include_directories(test_statistics PRIVATE include)
+
+add_test(NAME StatisticsTests COMMAND test_statistics)
