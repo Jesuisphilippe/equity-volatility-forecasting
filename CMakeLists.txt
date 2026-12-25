@@ -41,3 +41,13 @@ add_executable(test_volatility_models
 target_include_directories(test_volatility_models PRIVATE include)
 
 add_test(NAME VolatilityModelTests COMMAND test_volatility_models)
+target_sources(volatility_engine PRIVATE src/Garch.cpp)
+
+add_executable(test_garch
+    tests/test_garch.cpp
+    src/Garch.cpp
+)
+
+target_include_directories(test_garch PRIVATE include)
+
+add_test(NAME GarchTests COMMAND test_garch)
